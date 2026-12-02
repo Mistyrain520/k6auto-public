@@ -88,6 +88,20 @@ class Assertions {
     }
   }
 
+  // Evaluate arbitrary domain conditions that cannot be represented by
+  // equality or non-empty assertions.
+  static isTrue(value, name = "条件", actualValue = value) {
+    const passed = value === true || Boolean(value);
+    return {
+      name,
+      status: passed ? 'passed' : 'broken',
+      parameters: [{
+        name: '实际结果',
+        value: actualValue === undefined || actualValue === null ? '空' : String(actualValue)
+      }]
+    }
+  }
+
   static pass(res) {
     return {
       name: "完整返回",

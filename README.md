@@ -99,7 +99,8 @@ xk6 build v2.0.0 --verbose --output k6-v2.exe \
   --with github.com/grafana/xk6-sql@v1.2.2 \
   --with github.com/grafana/xk6-sql-driver-postgres@v0.3.1 \
   --with github.com/grafana/xk6-kubernetes@v0.12.0 \
-  --with github.com/grafana/xk6-redis@v0.4.2
+  --with github.com/grafana/xk6-redis@v0.4.2 \
+  --with github.com/Mistyrain520/xk6-sse/v2@v2.0.1
 
 # Verify the extensions compiled successfully
 .\k6-v2.exe version
@@ -234,6 +235,24 @@ ws.connect(url, params, function (socket) {
   })
 })
 ```
+
+---
+
+### LLM and SSE Capabilities
+
+The public capabilities layer includes OpenAI-compatible non-streaming model calls and generic SSE event-stream testing:
+
+```javascript
+import { callLlm, callLlmJson } from '../capabilities/llm/index.js';
+import { callSse } from '../capabilities/sse/index.js';
+```
+
+- LLM connection settings and reusable profiles live in `config/aiDefaults.js`. The API key is read from `DEEPSEEK_API_KEY` and is never stored in repository configuration.
+- LLM requests support retries, timeout/error classification, usage reporting, JSON output validation, call budgets, and reusable agent definitions.
+- SSE requests support POST/GET streams, terminal events, application error events, event capture, latency metrics, and aggregated Allure reporting.
+- `httpRequestToCurl()` keeps ordinary business requests unchanged by default. LLM requests explicitly enable `redactSensitive` so API keys and sensitive body fields are redacted in curl reports.
+
+Local tests include `npm run test:llm:agent`, `npm run test:request-report`, and the SSE mock-server flows. `npm run test:llm` makes a real billable model call and should only be run with a configured API key.
 
 ---
 
@@ -452,6 +471,8 @@ k6auto/
 │  ├─ browser/
 │  ├─ grpc/
 │  ├─ k8s/
+│  ├─ llm/
+│  ├─ sse/
 │  └─ k6redis/
 ├─ websocket/             # Collaborative document / WebSocket scenarios
 ├─ tool/                  # Common utilities (UUID, assertions, JSONPath, database, etc.)
@@ -502,11 +523,13 @@ k6auto/
   - [x] k6-assert: API assertion audit
   - [x] k6-catalog: API/scenario search
   - [x] k6-env: environment management
-- [ ] **LLM Calling**
+- [x] **LLM Calling**
+  - [x] OpenAI-compatible non-streaming calls
   - [ ] Prompt injection
   - [ ] Context compression
-  - [ ] Agent configuration
+  - [x] Agent configuration
   - [ ] Looper conversation loop
+- [x] **SSE streaming tests** - terminal events, application errors, aggregated bodies, and local mock coverage
 - [ ] **Multi-service (microservice) support**
 - [ ] Redis
   - [x] test example

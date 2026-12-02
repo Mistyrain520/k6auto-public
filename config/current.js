@@ -2,6 +2,7 @@
 // 新增环境步骤：
 //   1) 复制 config/envs/dev1/ 为 config/envs/<新环境名>/，修改里面的 apiOptions.js、data.json、dataTestmanager.json；
 //   2) 在下方 import 一行并注册到 envs 里（参照示例）。
+import { defaultLlmOptions } from './aiDefaults.js';
 import * as dev1 from './envs/dev1/apiOptions.js';
 import * as develop from './envs/develop/apiOptions.js';
 import * as sw from './envs/sw/apiOptions.js';
@@ -28,3 +29,4 @@ export const ENV = currentEnv;
 export const ApiOptions = selected.ApiOptions;
 export const K8sOptions = selected.K8sOptions;
 export const testmanagerOptions = selected.testmanagerOptions;
+export const llmOptions = selected.llmOptions || defaultLlmOptions;

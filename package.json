@@ -1,4 +1,15 @@
 {
+  "private": true,
+  "scripts": {
+    "test": "k6 run test/assertions-smoke.js",
+    "test:request-report": "k6 run test/request-report-smoke.js",
+    "test:llm": "k6 run test/llm-chat-smoke.js",
+    "test:llm:agent": "k6 run test/llm-agent-validation.js",
+    "test:sse:local": "k6 run test/sse-local-smoke.js",
+    "test:sse:terminal": "k6 run test/sse-terminal-smoke.js",
+    "test:sse:eof": "k6 run test/sse-eof-flush-repro.js",
+    "test:sse:mock": "node test/sse-mock-server.mjs"
+  },
   "dependencies": {
     "jsonpath-plus": "^10.4.0"
   }

@@ -9,6 +9,11 @@ import { SharedArray } from 'k6/data';
 import { expect } from "../tool/chaijs.js";
 import { outputDir } from './outputPath.js';
 
+// Compatibility exports for existing callers. Implementations live in
+// dedicated modules so request reporting stays side-effect free.
+export { sanitizeHeadersForLog, sanitizeBodyForLog } from './logSanitizer.js';
+export { httpRequestToCurl, buildHttpRequestReport } from './requestReport.js';
+
 
 export function generateUUID(){
     return uuid.v4()
@@ -149,21 +154,6 @@ export function consoleError(params={}){
     )
   mylogger.sync()
 }
-//再写个方法自动转为curl方便调试
-export function httpRequestToCurl(method, url, headers, data) {
-  let headerString = '';
-  for (let key in headers) {
-      headerString += `-H "${key}: ${headers[key]}" `;
-  }
-
-  let dataString = '';
-  if (data) {
-      dataString = `-d '${data}' `;
-  }
-
-  return `curl -X ${method} ${headerString}${dataString}${url}`;
-}
-
 export function generateFile(){
   const myfilename = generateUUID() + '-result.json';
   // allure 结果统一收敛到 report/allure/<日期>/ 下

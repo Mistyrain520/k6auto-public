@@ -59,10 +59,18 @@ export const moduleApi = {
 - `scenarios/<模块>_scenarios/` 放面向具体业务模块的完整场景。
 - 场景函数通过 `readEnvData('data.json')` / `readEnvData('dataTestmanager.json')` 获取当前环境数据，禁止硬编码 ID。
 
+### 通用能力层（capabilities/）
+
+- `capabilities/llm/` 提供 OpenAI-compatible 非流式模型调用、JSON 校验、预算、错误分类和 Agent 定义；连接配置由 `config/aiDefaults.js` 提供。API Key 只从运行时环境变量读取。
+- `capabilities/sse/` 提供通用 POST/GET SSE 事件消费、终止与错误判断、耗时统计和聚合报告，依赖 `github.com/Mistyrain520/xk6-sse/v2`。
+- LLM 请求通过 `k6http` 的 `redactSensitive: true` 开启 curl 脱敏；普通业务请求默认保持原值。不要在其他请求中隐式开启。
+
 ### 执行与报告层
 
 - `k6http/k6http.js`：统一 HTTP 请求入口，使用 `ApiOptions.domainName + path` 拼接 URL。
 - `tool/allTool.js`：通用工具，含 `readEnvData`、`writeEnvData`、`consoleLog`、`generateFile`。
+- `tool/requestReport.js`：统一生成 HTTP/LLM/SSE 的基础报告和 curl 文本；是否脱敏由调用方显式控制。
+- `tool/logSanitizer.js`：敏感 Header 和请求体字段的脱敏实现。
 - `tool/outputPath.js`：统一报告路径，结构为 `report/<type>/<YYYY-MM-DD>/<filename>`。
 - `main/main.js`：按 `ENV` 选择 `main_<env>.js`；各环境入口用到的 `exec` 函数名必须在 `main.js` 透传。
 - `main/main_<env>.js`：单个环境的完整 k6 入口，导出 `options/setup/teardown/default`。

@@ -4,6 +4,15 @@ import file from 'k6/x/file';
 import { flushWebVitals } from './web_vital.js';
 import { outputDir, outputPath, timeText } from '../../tool/outputPath.js';
 
+export {
+  captureRequestAuth,
+  normalizeLocalStorageEntries,
+  openPageWithLocalStorage,
+  readLocalStorage,
+  waitForRequestAuth,
+  waitForLocalStorageAuth,
+} from './local_storage.js';
+
 export const options = {
   scenarios: {
     ui: {

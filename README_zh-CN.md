@@ -98,7 +98,8 @@ xk6 build v2.0.0 --verbose --output k6-v2.exe \
   --with github.com/grafana/xk6-sql@v1.2.2 \
   --with github.com/grafana/xk6-sql-driver-postgres@v0.3.1 \
   --with github.com/grafana/xk6-kubernetes@v0.12.0 \
-  --with github.com/grafana/xk6-redis@v0.4.2
+  --with github.com/grafana/xk6-redis@v0.4.2 \
+  --with github.com/Mistyrain520/xk6-sse/v2@v2.0.1
 
 # 检查扩展是否编译成功
 .\k6-v2.exe version
@@ -234,6 +235,24 @@ ws.connect(url, params, function (socket) {
   })
 })
 ```
+
+---
+
+### LLM 与 SSE 能力
+
+公共能力层已包含 OpenAI-compatible 非流式大模型调用和通用 SSE 事件流测试：
+
+```javascript
+import { callLlm, callLlmJson } from '../capabilities/llm/index.js';
+import { callSse } from '../capabilities/sse/index.js';
+```
+
+- LLM 连接配置和模型 Profile 位于 `config/aiDefaults.js`，API Key 从 `DEEPSEEK_API_KEY` 读取，不写入仓库配置。
+- LLM 调用支持重试、超时/错误分类、usage 统计、JSON 输出校验、调用预算和可复用 Agent 定义。
+- SSE 支持 POST/GET、终止事件、应用错误事件、事件采集、耗时指标和聚合 Allure 报告。
+- `httpRequestToCurl()` 默认保持普通业务请求原值；LLM 请求显式开启 `redactSensitive`，在 curl 报告中隐藏 API Key 和敏感请求体字段。
+
+本地测试包括 `npm run test:llm:agent`、`npm run test:request-report` 和 SSE mock 场景。`npm run test:llm` 会产生真实模型请求和费用，只有配置 API Key 后才应执行。
 
 ---
 
@@ -451,6 +470,8 @@ k6auto/
 │  ├─ browser/
 │  ├─ grpc/
 │  ├─ k8s/
+│  ├─ llm/
+│  ├─ sse/
 │  └─ k6redis/
 ├─ websocket/             # 协同文档 / WebSocket 场景
 ├─ tool/                  # 通用工具（UUID、断言、JSONPath、数据库等）
@@ -501,11 +522,13 @@ k6auto/
   - [x] k6-assert：接口断言审计
   - [x] k6-catalog：接口/场景检索
   - [x] k6-env：环境管理
-- [ ] **LLM Calling**
+- [x] **LLM Calling**
+  - [x] OpenAI-compatible 非流式调用
   - [ ] Prompt 注入
   - [ ] 上下文压缩
-  - [ ] Agent 配置
+  - [x] Agent 配置
   - [ ] Looper 对话循环器
+- [x] **SSE 流式测试** - 终止事件、应用错误、正文聚合和本地 mock 覆盖
 - [ ] **多（微）服务支持**
 - [ ] Redis
   - [x] 测试示例

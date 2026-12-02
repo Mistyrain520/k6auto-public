@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import { sleep,check } from 'k6';
-import { httpRequestToCurl} from '../tool/allTool.js';
+import { buildHttpRequestReport } from '../tool/requestReport.js';
 import {ApiOptions} from '../config/apiOptions.js'
 //options包含日志的分组信息等，用来打印报告日志用，统一设置，外部就不用自己重新设置了
 // params包含请求的参数，如headers，cookies，timeout等
@@ -23,16 +23,18 @@ export function request(option, method, path, payload, params){
 	// 	},
 	// )
 	if (!option.isNotLog){
-		return {'res':res, 'report': {
-			'group': option.group,
-			'casename': option.casename || option.requestname,
-			'resStatus': res.status,
-			'start': start,
-			'stop': stop,
-			'description': "如下为curl实际请求:\n\n```bash\n" + httpRequestToCurl(method, url, params.headers, payload) + "\n```",
-			'message': res.body || '无返回体,点击可查看更多信息',
-			'trace': res.error
-		}}
+		return {'res':res, 'report': buildHttpRequestReport({
+			group: option.group,
+			casename: option.casename || option.requestname,
+			method,
+			url,
+			headers: params.headers,
+			data: option.reportData === undefined ? payload : option.reportData,
+			res,
+			start,
+			stop,
+			redactSensitive: option.redactSensitive === true,
+		})}
 	}
 		
 	return {'res':res, 'report': null}
