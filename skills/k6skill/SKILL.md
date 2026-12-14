@@ -26,7 +26,7 @@ description: 在当前 k6auto 仓库内编写或更新 apiTest 接口方法、sc
 ## 共享规则
 
 - 新增接口前，先搜索 `apiTest/` 是否已经存在重复方法；搜索 `scenarios/basescenarios/` 是否已经存在可复用场景接口。
-- Header 统一由 `apiTest/core/headers.js` 管理，`route.headers` 必须引用其中导出的命名构造器。新增接口前先检索现有构造器并比较实际 Header 组成：完全一致才复用；不一致就在 `headers.js` 新增命名构造器，不在业务模块内另写 `xxxHeaders` 或直接写 `headers: { ... }`。
+- Header 统一由 `apiTest/core/headers.js` 管理，`route.headers` 必须引用其中导出的命名构造器。优先复用同项目公共 Header；只有公共 Header 实测无法满足接口时，才在 `headers.js` 新增专用命名构造器，并把不同的关键字段和固定值封装在构造器内部。构造器只从环境配置或登录态读取 Cookie、token 等凭证；场景和业务 API 调用不得显式传入 `Accept`、`Referer`、平台标识等 Header 专属参数。不在业务模块内另写 `xxxHeaders` 或直接写 `headers: { ... }`。
 - 禁止在 `scenarios/`、`basescenarios` 或测试入口中定义或覆盖 HTTP Header；curl 中的 Header 必须先在 `apiTest` 层通过 `headers.js` 统一吸收。Header 中的域名、租户、token、Cookie、appId、deviceNumber 等环境相关值必须从 `ApiOptions` 或当前环境配置读取。
 - 若 basescenarios 辅助函数因写死上下文（如 `data.myworkspace`、`itemType`、`loginRes`）无法直接复用，禁止静默在场景里重写等价代码，要向用户说明差异并请其确认扩展方式。
 - 判断重复时，同时看方法名、route key、route `description`，`casename`，因为描述可能是中文也可能是英文。
