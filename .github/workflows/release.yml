@@ -1,0 +1,155 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+env:
+  XK6_VERSION: v1.5.0
+  K6_VERSION: v2.0.0
+  XK6_ZAP_VERSION: v2.0.2
+  XK6_FILE_VERSION: v2.0.1
+  XK6_SQL_VERSION: v1.2.2
+  XK6_SQL_POSTGRES_VERSION: v0.3.1
+  XK6_KUBERNETES_VERSION: v0.12.0
+  XK6_REDIS_VERSION: v0.4.2
+  XK6_SSE_VERSION: v2.0.1
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-amd64
+            os: windows-latest
+            goos: windows
+            goarch: amd64
+            binary: k6-v2.exe
+          - platform: linux-amd64
+            os: ubuntu-latest
+            goos: linux
+            goarch: amd64
+            binary: k6-v2
+    env:
+      BINARY: ${{ matrix.binary }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+
+      - name: Build k6 with extensions
+        shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: '0'
+        run: |
+          set -euo pipefail
+          go install "go.k6.io/xk6@${XK6_VERSION}"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            XK6="$(go env GOPATH)/bin/xk6.exe"
+          else
+            XK6="$(go env GOPATH)/bin/xk6"
+          fi
+          "$XK6" build "${K6_VERSION}" --verbose --output "${BINARY}" \
+            --with "github.com/Mistyrain520/xk6-zap/v2@${XK6_ZAP_VERSION}" \
+            --with "github.com/Mistyrain520/xk6-file/v2@${XK6_FILE_VERSION}" \
+            --with "github.com/grafana/xk6-sql@${XK6_SQL_VERSION}" \
+            --with "github.com/grafana/xk6-sql-driver-postgres@${XK6_SQL_POSTGRES_VERSION}" \
+            --with "github.com/grafana/xk6-kubernetes@${XK6_KUBERNETES_VERSION}" \
+            --with "github.com/grafana/xk6-redis@${XK6_REDIS_VERSION}" \
+            --with "github.com/Mistyrain520/xk6-sse/v2@${XK6_SSE_VERSION}"
+
+      - name: Verify binary and extensions
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x "${BINARY}"
+          "./${BINARY}" version | tee k6-version.txt
+          for extension in \
+            github.com/Mistyrain520/xk6-zap \
+            github.com/Mistyrain520/xk6-file \
+            github.com/grafana/xk6-sql \
+            github.com/grafana/xk6-sql-driver-postgres \
+            github.com/grafana/xk6-kubernetes \
+            github.com/grafana/xk6-redis \
+            github.com/Mistyrain520/xk6-sse; do
+            grep -Fq "${extension}" k6-version.txt || {
+              echo "Missing extension: ${extension}" >&2
+              exit 1
+            }
+          done
+
+      - name: Prepare Windows release assets
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:GITHUB_REF_NAME
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path $env:BINARY -DestinationPath "dist/k6auto-$tag-windows-amd64.zip" -Force
+          Copy-Item $env:BINARY "dist/k6auto-$tag-windows-amd64.exe"
+
+      - name: Prepare Linux release asset
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          install -m 0755 "${BINARY}" "dist/k6auto-${GITHUB_REF_NAME}-linux-amd64"
+
+      - name: Upload release assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release assets
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release
+          merge-multiple: true
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=(release/*)
+          if [ ${#assets[@]} -eq 0 ]; then
+            echo "No release assets found" >&2
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$TAG" "${assets[@]}" \
+              --title "k6auto $TAG" \
+              --generate-notes \
+              --verify-tag
+          fi

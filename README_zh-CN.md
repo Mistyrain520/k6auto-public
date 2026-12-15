@@ -72,7 +72,47 @@
 
 ## 快速开始
 
-### 1. 安装 Node.js 依赖
+任选一种方式：
+
+### 方式 A：下载预编译包（推荐）
+
+在 [Releases](https://github.com/Mistyrain520/k6auto-public/releases/latest) 中下载对应系统的预编译包。**选择预编译包后直接跳过方式 B，无需执行 xk6 或 k6 构建步骤。**
+
+| 系统 / 架构 | Release 附件 | 内容 |
+|-------------|--------------|------|
+| Windows x64 | `k6auto-<tag>-windows-amd64.zip` | 仅包含 `k6-v2.exe` |
+| Windows x64 | `k6auto-<tag>-windows-amd64.exe` | 独立的可执行文件 |
+| Linux x64 | `k6auto-<tag>-linux-amd64` | 独立的可执行文件 |
+| 源码 | GitHub 自动生成的源码 zip / tar.gz | 仅项目源码 |
+
+Release 中的 Windows zip、Windows `.exe` 和 Linux 可执行文件都只包含自定义 k6 二进制，不包含项目脚本和配置。使用方式是先克隆本项目代码，再把下载的可执行文件放到项目根目录：
+
+```bash
+git clone https://github.com/Mistyrain520/k6auto-public.git
+cd k6auto-public
+npm install
+```
+
+Windows 下载 zip 后，将里面的 `k6-v2.exe` 解压到项目根目录；也可以下载独立的 `.exe` 并改名为 `k6-v2.exe`。然后运行：
+
+```bash
+.\k6-v2.exe version
+.\k6-v2.exe run .\main\main.js
+```
+
+Linux 将下载的可执行文件放到项目根目录后运行：
+
+```bash
+chmod +x ./k6auto-vX.Y.Z-linux-amd64
+./k6auto-vX.Y.Z-linux-amd64 version
+./k6auto-vX.Y.Z-linux-amd64 run main/main.js
+```
+
+### 方式 B：从源码构建
+
+仅在本地构建 k6 时执行以下步骤；使用方式 A 下载预编译包时直接跳过。
+
+#### 1. 安装 Node.js 依赖
 
 项目依赖通过 npm 管理，首次使用前需安装（当前运行时依赖为 `jsonpath-plus`，`chai`、`uuid` 使用仓库内置副本）：
 
@@ -82,7 +122,7 @@ npm install
 
 安装完成后会在项目根目录生成 `node_modules/` 目录，该目录已加入 `.gitignore`，不会被提交。
 
-### 2. 构建自定义 k6 二进制
+#### 2. 构建自定义 k6 二进制
 
 我们使用 [xk6](https://github.com/grafana/xk6) 构建包含自定义扩展的 k6 二进制：
 
@@ -105,7 +145,7 @@ xk6 build v2.0.0 --verbose --output k6-v2.exe \
 .\k6-v2.exe version
 ```
 
-### 3. Docker 一键部署
+#### 3. Docker 一键部署
 
 ```bash
 # 使用本地 Dockerfile 构建镜像
@@ -116,7 +156,7 @@ docker run -v $(pwd):/home/xk6 k6auto:k6-v2.0.0 ./k6 run main/main.js
 
 ```
 
-### 4. Kubernetes 分布式执行
+#### 4. Kubernetes 分布式执行
 
 ```bash
 # 部署 k6 worker 集群参考

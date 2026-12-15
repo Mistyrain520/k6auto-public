@@ -73,7 +73,47 @@ Traditional testing tools usually cover only a single testing type, while **k6au
 
 ## Quick Start
 
-### 1. Install Node.js dependencies
+Choose one path:
+
+### Option A: Download prebuilt packages (recommended)
+
+Download the package for your OS from [Releases](https://github.com/Mistyrain520/k6auto-public/releases/latest). **If you use a prebuilt package, skip Option B — no xk6 or k6 build is needed.**
+
+| OS / Architecture | Release asset | Contents |
+|-------------------|---------------|----------|
+| Windows x64 | `k6auto-<tag>-windows-amd64.zip` | `k6-v2.exe` only (compressed) |
+| Windows x64 | `k6auto-<tag>-windows-amd64.exe` | Standalone executable |
+| Linux x64 | `k6auto-<tag>-linux-amd64` | Standalone executable |
+| Source code | GitHub-generated source zip / tar.gz | Project source only |
+
+The Release zip, Windows `.exe`, and Linux executable contain only the custom k6 binary. They do not include the project scripts or configuration. Clone this repository and place the downloaded executable in the project root:
+
+```bash
+git clone https://github.com/Mistyrain520/k6auto-public.git
+cd k6auto-public
+npm install
+```
+
+For Windows, download the zip and extract `k6-v2.exe` into the project root. Alternatively, download the standalone `.exe` and rename it to `k6-v2.exe`. Then run:
+
+```bash
+.\k6-v2.exe version
+.\k6-v2.exe run .\main\main.js
+```
+
+For Linux, download the Linux executable into the project root and run:
+
+```bash
+chmod +x ./k6auto-vX.Y.Z-linux-amd64
+./k6auto-vX.Y.Z-linux-amd64 version
+./k6auto-vX.Y.Z-linux-amd64 run main/main.js
+```
+
+### Option B: Build from source
+
+Complete these steps only when building k6 locally. Skip them if you downloaded a prebuilt package in Option A.
+
+#### 1. Install Node.js dependencies
 
 Dependencies are managed by npm. Install them before the first run (the current runtime dependency is `jsonpath-plus`; `chai` and `uuid` are bundled in the repository):
 
@@ -83,7 +123,7 @@ npm install
 
 This creates a `node_modules/` directory, which is already listed in `.gitignore` and will not be committed.
 
-### 2. Build a custom k6 binary
+#### 2. Build a custom k6 binary
 
 We use [xk6](https://github.com/grafana/xk6) to build a k6 binary that includes custom extensions:
 
@@ -106,7 +146,7 @@ xk6 build v2.0.0 --verbose --output k6-v2.exe \
 .\k6-v2.exe version
 ```
 
-### 3. One-click Docker deployment
+#### 3. One-click Docker deployment
 
 ```bash
 # Build the image using the local Dockerfile
@@ -116,7 +156,7 @@ docker build -f Dockerfile -t k6auto:k6-v2.0.0 .
 docker run -v $(pwd):/home/xk6 k6auto:k6-v2.0.0 ./k6 run main/main.js
 ```
 
-### 4. Distributed execution on Kubernetes
+#### 4. Distributed execution on Kubernetes
 
 ```bash
 # Deploy the k6 worker cluster (reference)
