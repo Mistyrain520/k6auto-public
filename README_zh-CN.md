@@ -8,6 +8,7 @@
 [![Allure](https://img.shields.io/badge/Report-Allure-brightgreen)](https://docs.qameta.io/allure/)
 [![Docker](https://img.shields.io/badge/Deploy-Docker-blue)](https://www.docker.com/)
 [![Kubernetes](https://img.shields.io/badge/Orchestration-K8s-informational)](https://kubernetes.io/)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 
 **基于 k6 打造的企业级全栈自动化测试解决方案**
 
@@ -651,7 +652,7 @@ export function teardown(data) {
 
 ## License
 
-本项目采用通用的 `MIT License` 作为开源协议。仓库根目录已加入 `LICENSE` 文件。
+本项目采用 [`MIT + NO CLAUDE License (MITNC-1.0)`](./LICENSE)。该许可证基于 MIT 条款，但排除 Anthropic, PBC 及其关联方，因此属于源码可获取许可证，而非 OSI 认可的开源许可证。完整条款以仓库根目录的 [`LICENSE`](./LICENSE) 为准。
 
 ---
 

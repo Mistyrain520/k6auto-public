@@ -6,6 +6,7 @@
 [![Allure](https://img.shields.io/badge/Report-Allure-brightgreen)](https://docs.qameta.io/allure/)
 [![Docker](https://img.shields.io/badge/Deploy-Docker-blue)](https://www.docker.com/)
 [![Kubernetes](https://img.shields.io/badge/Orchestration-K8s-informational)](https://kubernetes.io/)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 
 **An enterprise-grade, full-stack automation testing solution built on k6**
 
@@ -654,7 +655,7 @@ You are welcome to participate through:
 
 ## License
 
-This project is open-sourced under the MIT License. A `LICENSE` file is included in the repository root.
+This project is licensed under the [`MIT + NO CLAUDE License (MITNC-1.0)`](./LICENSE). It is based on the MIT terms but excludes Anthropic, PBC and its affiliates, making it source-available rather than an OSI-approved open-source license. The complete terms are in the [`LICENSE`](./LICENSE) file at the repository root.
 
 ---
 
